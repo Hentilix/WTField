@@ -1,6 +1,6 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scene/audio_manager.gd" id="1"]
+[ext_resource type="Script" uid="uid://bkkj5sj72lou3" path="res://scene/AudioManager.cs" id="1_tlw0e"]
 [ext_resource type="AudioStream" path="res://resources/audio/1-27 Journey of the Prairie King (Overworld).mp3" id="2"]
 [ext_resource type="AudioStream" path="res://resources/audio/Cowboy_gunshot.wav" id="3"]
 [ext_resource type="AudioStream" path="res://resources/audio/Cowboy_Footstep.wav" id="4"]
@@ -11,7 +11,7 @@
 
 [node name="AudioManager" type="Node"]
 process_mode = 3
-script = ExtResource("1")
+script = ExtResource("1_tlw0e")
 
 [node name="Music" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("2")

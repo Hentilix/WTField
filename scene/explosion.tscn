@@ -1,9 +1,9 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scene/explosion.gd" id="1"]
+[ext_resource type="Script" uid="uid://cjwesrovpmmgx" path="res://scene/Explosion.cs" id="1_xjdxb"]
 
 [node name="Explosion" type="Node2D"]
 z_index = 2
-script = ExtResource("1")
+script = ExtResource("1_xjdxb")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]

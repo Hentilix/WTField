@@ -1,11 +1,11 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scene/enemy.gd" id="1"]
+[ext_resource type="Script" uid="uid://dijjdsqt4oq6u" path="res://scene/Enemy.cs" id="1_h08p8"]
 
 [node name="Enemy" type="CharacterBody2D"]
 collision_layer = 4
 collision_mask = 1
-script = ExtResource("1")
+script = ExtResource("1_h08p8")
 motion_mode = 1
 
 [node name="BodySprite" type="AnimatedSprite2D" parent="."]

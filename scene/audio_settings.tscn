@@ -1,6 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scene/audio_settings.gd" id="1"]
+[ext_resource type="Script" uid="uid://6vyb7auh84cr" path="res://scene/AudioSettings.cs" id="1_h4v1h"]
 
 [sub_resource type="StyleBoxFlat" id="PanelStyle"]
 content_margin_left = 28.0
@@ -23,7 +23,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("1")
+script = ExtResource("1_h4v1h")
 
 [node name="SoundButton" type="Button" parent="."]
 layout_mode = 0
