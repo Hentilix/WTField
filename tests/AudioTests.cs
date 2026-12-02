@@ -26,8 +26,8 @@ public partial class AudioTests : Node
 			if (_audio != null)
 			{
 				_settingsFile = $"res://.godot/audio_test_{OS.GetProcessId()}.cfg";
-				_audio.Set("settings_path", _settingsFile);
-				_audio.Call("load_settings");
+				_audio.Set("SettingsPath", _settingsFile);
+				_audio.Call("LoadSettings");
 				await Playback();
 				await Settings();
 				await GameplayEvents();
@@ -44,8 +44,8 @@ public partial class AudioTests : Node
 		{
 			if (_audio != null)
 			{
-				_audio.Call("stop_round");
-				_audio.Call("flush_settings");
+				_audio.Call("StopRound");
+				_audio.Call("FlushSettings");
 				if (Godot.FileAccess.FileExists(_settingsFile))
 					DirAccess.RemoveAbsolute(_settingsFile);
 			}
@@ -55,9 +55,9 @@ public partial class AudioTests : Node
 	}
 
 	private AudioStreamPlayer Channel(string name) => _audio.GetNode<AudioStreamPlayer>(name);
-	private bool Play(string cue) => _audio.Call("play_sfx", new StringName(cue)).AsBool();
-	private float MusicVolume => _audio.Call("get_music_volume").AsSingle();
-	private float SfxVolume => _audio.Call("get_sfx_volume").AsSingle();
+	private bool Play(string cue) => _audio.Call("PlaySfx", new StringName(cue)).AsBool();
+	private float MusicVolume => _audio.Get("MusicVolume").AsSingle();
+	private float SfxVolume => _audio.Get("SfxVolume").AsSingle();
 	private static bool Approx(double actual, double expected) => Mathf.IsEqualApprox((float)actual, (float)expected);
 	private static Node2D Scene(string name) => GD.Load<PackedScene>($"res://scene/{name}.tscn").Instantiate<Node2D>();
 	private SignalAwaiter Frame() => ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
@@ -77,7 +77,7 @@ public partial class AudioTests : Node
 		await Frame();
 		await Frame();
 		GetTree().CurrentScene = null;
-		_audio.Call("stop_round");
+		_audio.Call("StopRound");
 	}
 
 	private void Check(bool condition, string description)
@@ -96,7 +96,7 @@ public partial class AudioTests : Node
 		var shot = Channel("Shot");
 		var result = Channel("Result");
 		Check(!Play("shot"), "combat audio rejected before round starts");
-		_audio.Call("start_round");
+		_audio.Call("StartRound");
 		Check(music.Playing && ((AudioStreamMP3)music.Stream).Loop, "round starts looped Overworld music");
 		Check(!Play("unknown"), "unknown cue safely rejected");
 		Check(Play("shot") && shot.Playing, "successful gunshot starts actual playback");
@@ -106,30 +106,30 @@ public partial class AudioTests : Node
 		Check(shot.MaxPolyphony == 2, "rapid fire playback has a two-voice bound");
 		Check(Channel("EnemyDeath").MaxPolyphony == 3, "enemy deaths have a three-voice bound");
 		Check(Channel("Explosion").MaxPolyphony == 2, "chain explosions have a two-voice bound");
-		_audio.Call("set_gameplay_paused", true);
+		_audio.Call("SetGameplayPaused", true);
 		GetTree().Paused = true;
 		Check(!shot.Playing && music.Playing, "settings pause stops combat but preserves music");
 		Check(!Play("pickup"), "paused gameplay cannot produce sound");
-		_audio.Call("preview_sfx");
+		_audio.Call("PreviewSfx");
 		Check(Channel("Preview").Playing, "preview works independently of gameplay pause");
-		_audio.Call("set_gameplay_paused", false);
+		_audio.Call("SetGameplayPaused", false);
 		GetTree().Paused = false;
-		_audio.Call("finish_round", false);
+		_audio.Call("FinishRound", false);
 		GetTree().Paused = true;
 		Check(!music.Playing && result.Playing, "defeat stops music and starts result while paused");
 		Check(result.Stream.ResourcePath.EndsWith("cowboy_dead.wav"), "defeat uses death cue");
 		await WaitSeconds(0.1);
 		Check(result.Playing && !result.StreamPaused, "result continues through tree pause");
-		_audio.Call("finish_round", true);
+		_audio.Call("FinishRound", true);
 		Check(result.Stream.ResourcePath.EndsWith("cowboy_dead.wav"), "duplicate result cannot replace first outcome");
 		Check(!Play("explosion"), "late chain explosions cannot play after result");
 		GetTree().Paused = false;
-		_audio.Call("start_round");
+		_audio.Call("StartRound");
 		Check(music.Playing && !result.Playing && !Channel("Preview").Playing, "restart clears old result and preview");
 		Check(music.GetPlaybackPosition() < 0.1 && Play("shot"), "restart resets music and cooldown");
-		_audio.Call("finish_round", true);
+		_audio.Call("FinishRound", true);
 		Check(result.Stream.ResourcePath.EndsWith("Cowboy_Secret.wav"), "victory uses secret cue");
-		_audio.Call("stop_round");
+		_audio.Call("StopRound");
 		Check(!music.Playing && !result.Playing, "leaving round stops all audio");
 	}
 
@@ -139,8 +139,8 @@ public partial class AudioTests : Node
 		var sfxBus = AudioServer.GetBusIndex("SFX");
 		Check(musicBus > 0 && sfxBus > 0, "separate music and SFX buses exist");
 		Check(Approx(MusicVolume, 0.6) && Approx(SfxVolume, 0.8), "missing settings use 60/80 defaults");
-		_audio.Call("set_music_volume", 0.25);
-		_audio.Call("set_sfx_volume", 0.0);
+		_audio.Call("SetMusicVolume", 0.25);
+		_audio.Call("SetSfxVolume", 0.0);
 		Check(Approx(AudioServer.GetBusVolumeLinear(musicBus), 0.25), "music volume immediately reaches its bus");
 		Check(AudioServer.IsBusMute(sfxBus) && !AudioServer.IsBusMute(musicBus), "zero SFX mutes only SFX");
 		GetTree().Paused = true;
@@ -149,32 +149,32 @@ public partial class AudioTests : Node
 		Check(saved.Load(_settingsFile) == Error.Ok, "debounced settings save runs while paused");
 		Check(Approx(saved.GetValue("audio", "music_volume", -1.0).AsDouble(), 0.25), "saved music volume is correct");
 		GetTree().Paused = false;
-		_audio.Call("load_settings");
+		_audio.Call("LoadSettings");
 		Check(Mathf.IsZeroApprox(SfxVolume) && Approx(MusicVolume, 0.25), "settings round trip retains independent volumes");
-		_audio.Call("set_sfx_volume", 0.5);
+		_audio.Call("SetSfxVolume", 0.5);
 		Check(!AudioServer.IsBusMute(sfxBus), "raising volume unmutes SFX");
-		_audio.Call("start_round");
+		_audio.Call("StartRound");
 		Check(Approx(MusicVolume, 0.25), "new round preserves volume");
-		_audio.Call("stop_round");
+		_audio.Call("StopRound");
 		saved.SetValue("audio", "music_volume", "bad value");
 		saved.SetValue("audio", "sfx_volume", 2.0);
 		saved.Save(_settingsFile);
-		_audio.Call("load_settings");
+		_audio.Call("LoadSettings");
 		Check(Approx(MusicVolume, 0.6) && Approx(SfxVolume, 1.0), "invalid field defaults while finite numeric field clamps");
 		using var file = Godot.FileAccess.Open(_settingsFile, Godot.FileAccess.ModeFlags.Write);
 		file.StoreString("[broken");
 		file.Close();
-		_audio.Call("load_settings");
+		_audio.Call("LoadSettings");
 		Check(Approx(MusicVolume, 0.6) && Approx(SfxVolume, 0.8), "corrupt settings restore defaults");
-		_audio.Call("set_music_volume", double.NaN);
-		_audio.Call("set_sfx_volume", double.PositiveInfinity);
+		_audio.Call("SetMusicVolume", double.NaN);
+		_audio.Call("SetSfxVolume", double.PositiveInfinity);
 		Check(Approx(MusicVolume, 0.6) && Approx(SfxVolume, 0.8), "non-finite volume inputs cannot poison audio bus");
-		_audio.Set("settings_path", $"res://.godot/audio_missing_{OS.GetProcessId()}/settings.cfg");
-		_audio.Call("set_music_volume", 0.3);
-		Check((Error)_audio.Call("flush_settings").AsInt32() != Error.Ok && _audio.Get("settings_save_failed").AsBool(), "failed save is reported without losing live volume");
+		_audio.Set("SettingsPath", $"res://.godot/audio_missing_{OS.GetProcessId()}/settings.cfg");
+		_audio.Call("SetMusicVolume", 0.3);
+		Check((Error)_audio.Call("FlushSettings").AsInt32() != Error.Ok && _audio.Get("SettingsSaveFailed").AsBool(), "failed save is reported without losing live volume");
 		Check(Approx(MusicVolume, 0.3), "save failure preserves current listening volume");
-		_audio.Set("settings_path", _settingsFile);
-		Check((Error)_audio.Call("flush_settings").AsInt32() == Error.Ok && !_audio.Get("settings_save_failed").AsBool(), "retry can recover settings save");
+		_audio.Set("SettingsPath", _settingsFile);
+		Check((Error)_audio.Call("FlushSettings").AsInt32() == Error.Ok && !_audio.Get("SettingsSaveFailed").AsBool(), "retry can recover settings save");
 	}
 
 	private async Task GameplayEvents()
@@ -182,7 +182,7 @@ public partial class AudioTests : Node
 		_world = new Node2D();
 		GetTree().Root.AddChild(_world);
 		GetTree().CurrentScene = _world;
-		_audio.Call("start_round");
+		_audio.Call("StartRound");
 		var player = Scene("player");
 		_world.AddChild(player);
 		player.SetPhysicsProcess(false);
@@ -190,7 +190,7 @@ public partial class AudioTests : Node
 		Check(!player.Call("_fire_bullets", Vector2.Zero).AsBool() && !shot.Playing, "rejected shot is silent");
 		player.Call("_fire_bullets", Vector2.Right);
 		Check(shot.Playing, "actual normal shot produces gunshot");
-		_audio.Call("start_round");
+		_audio.Call("StartRound");
 		player.Call("apply_pickup", GD.Load<Resource>("res://resources/config/pickup_spiral.tres"));
 		player.Call("_fire_bullets", Vector2.Zero);
 		Check(shot.Playing, "automatic spiral shot produces gunshot");
@@ -259,7 +259,7 @@ public partial class AudioTests : Node
 		_world = new Node2D();
 		GetTree().Root.AddChild(_world);
 		GetTree().CurrentScene = _world;
-		_audio.Call("start_round");
+		_audio.Call("StartRound");
 		var player = Scene("player");
 		_world.AddChild(player);
 		var foot = Channel("Footstep");
@@ -304,7 +304,7 @@ public partial class AudioTests : Node
 		player.Call("apply_pickup", GD.Load<Resource>("res://resources/config/pickup_speed.tres"));
 		_world.GetNode("EnemyDirector").Call("advance_spawning", 1.9);
 		panel.GetNode("SoundButton").EmitSignal(BaseButton.SignalName.Pressed);
-		Check(panel.Call("is_open").AsBool() && GetTree().Paused, "sound button opens modal and pauses gameplay");
+		Check(panel.Call("IsOpen").AsBool() && GetTree().Paused, "sound button opens modal and pauses gameplay");
 		var timeBefore = _world.Get("remaining_time").AsDouble();
 		var buffBefore = player.GetNode("BuffController").Call("get_remaining_time", 0).AsDouble();
 		var positionBefore = player.Position;
@@ -326,7 +326,7 @@ public partial class AudioTests : Node
 		Check(Channel("Preview").Playing, "completed keyboard SFX adjustment previews sound");
 		musicSlider.Value = 45.0;
 		closeButton.EmitSignal(BaseButton.SignalName.Pressed);
-		Check(!GetTree().Paused && !panel.Call("is_open").AsBool(), "close resumes active round");
+		Check(!GetTree().Paused && !panel.Call("IsOpen").AsBool(), "close resumes active round");
 		var saved = new ConfigFile();
 		saved.Load(_settingsFile);
 		Check(Approx(saved.GetValue("audio", "music_volume", -1.0).AsDouble(), 0.45), "closing panel flushes newest settings");
@@ -335,18 +335,18 @@ public partial class AudioTests : Node
 		escape.Pressed = true;
 		Input.ParseInputEvent(escape);
 		await Frame();
-		Check(panel.Call("is_open").AsBool() && GetTree().Paused, "Escape opens settings via actual input routing");
+		Check(panel.Call("IsOpen").AsBool() && GetTree().Paused, "Escape opens settings via actual input routing");
 		escape.Pressed = false;
 		Input.ParseInputEvent(escape);
-		panel.Call("close_settings");
+		panel.Call("CloseSettings");
 		GetTree().Paused = true;
-		panel.Call("open_settings");
-		panel.Call("close_settings");
+		panel.Call("OpenSettings");
+		panel.Call("CloseSettings");
 		Check(GetTree().Paused, "closing settings preserves an existing pause");
 		GetTree().Paused = false;
-		panel.Call("open_settings");
+		panel.Call("OpenSettings");
 		_world.Call("_end_game", true);
-		panel.Call("close_settings");
+		panel.Call("CloseSettings");
 		Check(GetTree().Paused && _world.Get("is_round_over").AsBool(), "closing over victory never unpauses completed round");
 		Check(Channel("Result").Playing && !Channel("Music").Playing, "game victory plays result during pause");
 		_world.GetNode("HUD/GameOver/Center/Panel/Content/Restart").EmitSignal(BaseButton.SignalName.Pressed);

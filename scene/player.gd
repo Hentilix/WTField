@@ -80,7 +80,7 @@ func take_damage(amount: int) -> bool:
 		shooting_timer.stop()
 		died.emit()
 	else:
-		_audio.play_sfx(&"player_hurt")
+		_audio.PlaySfx(&"player_hurt")
 	return true
 
 
@@ -127,7 +127,7 @@ func _update_footsteps(distance: float) -> void:
 		return
 	_footstep_distance += distance
 	if _footstep_distance >= FOOTSTEP_DISTANCE:
-		if _audio.play_sfx(&"footstep"):
+		if _audio.PlaySfx(&"footstep"):
 			_footstep_distance = fmod(_footstep_distance, FOOTSTEP_DISTANCE)
 		else:
 			_footstep_distance = FOOTSTEP_DISTANCE
@@ -188,7 +188,7 @@ func _fire_bullets(shoot_direction: Vector2) -> bool:
 
 	if not _spawn_bullet(bullet_direction):
 		return false
-	_audio.play_sfx(&"shot")
+	_audio.PlaySfx(&"shot")
 	if current_shot_pattern == PickupConfig.ShotPattern.SPIRAL:
 		spiral_phase = fposmod(spiral_phase + SPIRAL_PHASE_STEP, TAU)
 	return true

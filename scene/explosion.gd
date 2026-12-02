@@ -28,7 +28,7 @@ func detonate() -> void:
 	if _detonated:
 		return
 	_detonated = true
-	_audio.play_sfx(&"explosion")
+	_audio.PlaySfx(&"explosion")
 	var targets := get_tree().get_nodes_in_group(&"enemies") + get_tree().get_nodes_in_group(&"players")
 	for body: Node2D in targets:
 		if body.is_dead or global_position.distance_squared_to(body.global_position) > RADIUS * RADIUS:

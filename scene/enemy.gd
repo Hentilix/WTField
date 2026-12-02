@@ -62,7 +62,7 @@ func take_damage(amount: int) -> bool:
 		$CollisionShape2D.set_deferred("disabled", true)
 		contact_sensor.set_deferred("monitoring", false)
 		body_sprite.play(&"death")
-		_audio.play_sfx(&"enemy_death")
+		_audio.PlaySfx(&"enemy_death")
 		died.emit(self)
 	return true
 

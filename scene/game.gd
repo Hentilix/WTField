@@ -23,9 +23,9 @@ func _ready() -> void:
 	_on_health_changed(player.current_hp, player.max_hp)
 	countdown.max_value = SURVIVAL_DURATION
 	countdown.value = remaining_time
-	audio_settings.opened.connect(_on_audio_settings_opened)
-	audio_settings.closed.connect(_on_audio_settings_closed)
-	_audio.start_round()
+	audio_settings.Opened.connect(_on_audio_settings_opened)
+	audio_settings.Closed.connect(_on_audio_settings_closed)
+	_audio.StartRound()
 
 
 func _physics_process(delta: float) -> void:
@@ -53,9 +53,9 @@ func _end_game(won: bool) -> void:
 	is_round_over = true
 	result_title.text = "胜利！" if won else "游戏结束"
 	game_over.show()
-	if not audio_settings.is_open():
+	if not audio_settings.IsOpen():
 		restart_button.grab_focus()
-	_audio.finish_round(won)
+	_audio.FinishRound(won)
 	get_tree().paused = true
 
 
@@ -66,16 +66,16 @@ func restart_game() -> void:
 
 func _on_audio_settings_opened() -> void:
 	_paused_before_audio_settings = get_tree().paused
-	_audio.set_gameplay_paused(true)
+	_audio.SetGameplayPaused(true)
 	get_tree().paused = true
 
 
 func _on_audio_settings_closed() -> void:
 	get_tree().paused = _paused_before_audio_settings or is_round_over
-	_audio.set_gameplay_paused(get_tree().paused)
+	_audio.SetGameplayPaused(get_tree().paused)
 	if is_round_over:
 		restart_button.grab_focus()
 
 
 func _exit_tree() -> void:
-	_audio.stop_round()
+	_audio.StopRound()

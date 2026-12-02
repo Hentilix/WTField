@@ -41,6 +41,6 @@ func _on_body_entered(body: Node2D) -> void:
 		return
 	# queue_free 延迟到帧末，立即标记避免同一帧重复领取。
 	_collected = true
-	_audio.play_sfx(&"pickup")
+	_audio.PlaySfx(&"pickup")
 	hide()
 	queue_free()
