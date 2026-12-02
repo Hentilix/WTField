@@ -11,7 +11,7 @@ signal died(enemy: Enemy)
 
 var current_hp: int
 var is_dead: bool = false
-var target: Player
+var target: CharacterBody2D
 var director: Node
 var waypoints: PackedVector2Array = []
 var repath_remaining: float = 0.0
@@ -33,7 +33,7 @@ func _physics_process(delta: float) -> void:
 	if is_dead:
 		return
 	var direction := Vector2.ZERO
-	if is_instance_valid(target) and not target.is_dead:
+	if is_instance_valid(target) and not target.get("IsDead"):
 		if is_instance_valid(director):
 			direction = director.get_movement_direction(self, delta)
 		else:
@@ -47,8 +47,8 @@ func _physics_process(delta: float) -> void:
 	else:
 		body_sprite.pause()
 	for body in contact_sensor.get_overlapping_bodies():
-		if body is Player:
-			body.take_damage(1)
+		if body.is_in_group(&"players"):
+			body.call("TakeDamage", 1)
 
 
 func take_damage(amount: int) -> bool:

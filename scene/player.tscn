@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://bn2lvaadfqhcb"]
 
-[ext_resource type="Script" uid="uid://cll81ls28ruxt" path="res://scene/player.gd" id="1_fvtld"]
+[ext_resource type="Script" uid="uid://btmw2ygga6ywy" path="res://scene/Player.cs" id="1_ct4mp"]
 [ext_resource type="Texture2D" uid="uid://cc66l324ef2rg" path="res://resources/texture/W.png" id="2_ct4mp"]
 [ext_resource type="Texture2D" uid="uid://o3v4mmcdqpn" path="res://resources/texture/浮游炮.png" id="3_s4jxa"]
-[ext_resource type="Script" path="res://scene/buff_controller.gd" id="4_buffs"]
+[ext_resource type="Script" uid="uid://cgybinbii3w3b" path="res://scene/BuffController.cs" id="4_s4jxa"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_oh5ij"]
 atlas = ExtResource("2_ct4mp")
@@ -382,7 +382,7 @@ radius = 6.0
 [node name="Player" type="CharacterBody2D" unique_id=109840216]
 collision_layer = 2
 collision_mask = 1
-script = ExtResource("1_fvtld")
+script = ExtResource("1_ct4mp")
 
 [node name="BodySprite" type="AnimatedSprite2D" parent="." unique_id=2025989026]
 sprite_frames = SubResource("SpriteFrames_oyaf6")
@@ -401,4 +401,4 @@ shape = SubResource("CircleShape2D_rtno0")
 one_shot = true
 
 [node name="BuffController" type="Node" parent="."]
-script = ExtResource("4_buffs")
+script = ExtResource("4_s4jxa")

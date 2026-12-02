@@ -18,7 +18,7 @@ const NAVIGATION_RADIUS := 6.0
 @export var minimum_player_distance: float = 64.0
 @export var gate_depth: float = 32.0
 
-@onready var player: Player = get_parent().get_node("Player")
+@onready var player: CharacterBody2D = get_parent().get_node("Player")
 @onready var ground: TileMapLayer = get_parent().get_node("GroundTileMapLayer")
 @onready var spawn_points: Node2D = $SpawnPoints
 
@@ -66,7 +66,7 @@ func _physics_process(delta: float) -> void:
 
 
 func advance_spawning(delta: float) -> void:
-	if not navigation_ready or player.is_dead:
+	if not navigation_ready or player.get("IsDead"):
 		return
 	_remaining -= delta
 	if _remaining > 0.000001:
@@ -76,7 +76,7 @@ func advance_spawning(delta: float) -> void:
 
 
 func spawn_cycle() -> void:
-	if player.is_dead or not navigation_ready:
+	if player.get("IsDead") or not navigation_ready:
 		return
 	var gates := spawn_points.get_children()
 	if gates.is_empty():
@@ -236,8 +236,8 @@ func _resolve_deaths() -> void:
 		var config: EnemyConfig = death["config"]
 		var at: Vector2 = death["position"]
 		if rng.randf() < config.drop_chance:
-			var pickup := PICKUP_SCENE.instantiate() as Pickup
-			pickup.config = config.choose_pickup(rng.randf())
+			var pickup := PICKUP_SCENE.instantiate() as Area2D
+			pickup.set("Config", config.choose_pickup(rng.randf()))
 			pickup.position = get_parent().to_local(at)
 			get_parent().add_child(pickup)
 		if config.explodes:

@@ -31,9 +31,10 @@ func detonate() -> void:
 	_audio.PlaySfx(&"explosion")
 	var targets := get_tree().get_nodes_in_group(&"enemies") + get_tree().get_nodes_in_group(&"players")
 	for body: Node2D in targets:
-		if body.is_dead or global_position.distance_squared_to(body.global_position) > RADIUS * RADIUS:
+		var is_player := body.is_in_group(&"players")
+		if body.get("IsDead" if is_player else "is_dead") or global_position.distance_squared_to(body.global_position) > RADIUS * RADIUS:
 			continue
 		var query := PhysicsRayQueryParameters2D.create(global_position, body.global_position, 1)
 		query.hit_from_inside = true
 		if get_world_2d().direct_space_state.intersect_ray(query).is_empty():
-			body.take_damage(1 if body is Player else 4)
+			body.call("TakeDamage" if is_player else "take_damage", 1 if is_player else 4)

@@ -1,6 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scene/pickup.gd" id="1_pickup"]
+[ext_resource type="Script" uid="uid://bmtj4ova74kh8" path="res://scene/Pickup.cs" id="1_xj56s"]
 
 [sub_resource type="CircleShape2D" id="CircleShape_pickup"]
 radius = 8.0
@@ -9,7 +9,7 @@ radius = 8.0
 collision_layer = 32
 collision_mask = 2
 monitorable = false
-script = ExtResource("1_pickup")
+script = ExtResource("1_xj56s")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 

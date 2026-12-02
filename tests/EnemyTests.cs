@@ -114,10 +114,10 @@ public partial class EnemyTests : Node
 		world.AddChild(wall);
 	}
 
-	private static bool Damage(Node target, int amount) => target.Call("take_damage", amount).AsBool();
-	private static int Hp(Node node) => node.Get("current_hp").AsInt32();
-	private static bool Dead(Node node) => node.Get("is_dead").AsBool();
-	private static void Tick(Node node, double delta) => node.Call("_physics_process", delta);
+	private static bool Damage(Node target, int amount) => target is Player p ? p.TakeDamage(amount) : target.Call("take_damage", amount).AsBool();
+	private static int Hp(Node node) => node is Player p ? p.CurrentHp : node.Get("current_hp").AsInt32();
+	private static bool Dead(Node node) => node is Player p ? p.IsDead : node.Get("is_dead").AsBool();
+	private static void Tick(Node node, double delta) => node._PhysicsProcess(delta);
 	private static bool Approx(double value, double expected) => Mathf.IsEqualApprox((float)value, (float)expected);
 
 	private async Task TestPlayerHealth()
@@ -126,15 +126,15 @@ public partial class EnemyTests : Node
 		var player = Scene<CharacterBody2D>("player");
 		world.AddChild(player);
 		player.SetPhysicsProcess(false);
-		Check(player.HasMethod("take_damage"), "player accepts combat damage");
-		if (!player.HasMethod("take_damage"))
+		Check(player.HasMethod(Player.MethodName.TakeDamage), "player accepts combat damage");
+		if (!player.HasMethod(Player.MethodName.TakeDamage))
 		{
 			await ClearWorld();
 			return;
 		}
 		int changes = 0, deaths = 0;
-		player.Connect("health_changed", Callable.From<long, long>((_, _) => changes++));
-		player.Connect("died", Callable.From(() => { deaths++; }));
+		player.Connect(Player.SignalName.HealthChanged, Callable.From<long, long>((_, _) => changes++));
+		player.Connect(Player.SignalName.Died, Callable.From(() => { deaths++; }));
 		Check(Hp(player) == 3, "player begins with three health");
 		Check(!Damage(player, 0), "zero damage is rejected");
 		Check(Damage(player, 1), "first damage is accepted");
@@ -147,8 +147,8 @@ public partial class EnemyTests : Node
 		Tick(player, 1);
 		Check(Damage(player, 1) && Dead(player), "third hit kills player");
 		Check(!Damage(player, 1), "dead player rejects further damage");
-		Check(!player.Call("apply_pickup", GD.Load(Speed)).AsBool(), "dead player cannot collect buffs");
-		Check(!player.Call("_fire_bullets", Vector2.Right).AsBool(), "dead player cannot fire");
+		Check(!player.Call(Player.MethodName.ApplyPickup, GD.Load(Speed)).AsBool(), "dead player cannot collect buffs");
+		Check(!player.Call(Player.MethodName.FireBullets, Vector2.Right).AsBool(), "dead player cannot fire");
 		Check(changes == 3 && deaths == 1, "health changes and death notify exactly once");
 		await ClearWorld();
 	}
@@ -170,7 +170,7 @@ public partial class EnemyTests : Node
 			if (config == null) continue;
 			Check(config.Get("max_hp").AsInt32() == v.Hp && Approx(config.Get("move_speed").AsDouble(), v.Speed), "variant health and speed: " + v.Name);
 			Check(Approx(config.Get("drop_chance").AsDouble(), v.Drop) && config.Get("drop_weights").AsVector3().IsEqualApprox(v.Weights), "variant drop rate and conditional weights: " + v.Name);
-			int PickupType(double roll) => config.Call("choose_pickup", roll).AsGodotObject().Get("pickup_type").AsInt32();
+			int PickupType(double roll) => config.Call("choose_pickup", roll).AsGodotObject().Get(PickupConfig.PropertyName.PickupType).AsInt32();
 			Check(PickupType(0) == 0, "drop range starts with speed");
 			Check(PickupType(v.Weights.X) == 1, "drop boundary advances to rapid");
 			Check(PickupType(0.99999) == (v.Name == "normal" ? 1 : 2), "drop range ends with allowed pickup");
@@ -466,7 +466,7 @@ public partial class EnemyTests : Node
 		int count = 0;
 		foreach (var child in parent.GetChildren())
 		{
-			if (child.GetScript().AsGodotObject() is Script script && script.GetGlobalName() == type) count++;
+			if (child.GetType().Name == type || (child.GetScript().AsGodotObject() is Script script && script.GetGlobalName() == type)) count++;
 			count += CountType(child, type);
 		}
 		return count;
@@ -525,8 +525,8 @@ public partial class EnemyTests : Node
 		game.SetPhysicsProcess(false);
 		var countdown = game.GetNodeOrNull<TextureProgressBar>("HUD/Countdown");
 		Check(countdown != null, "survival countdown is visible in the HUD");
-		Check(game.HasMethod("_physics_process"), "game advances the survival countdown");
-		if (countdown == null || !game.HasMethod("_physics_process"))
+		Check(game.HasMethod(Node.MethodName._PhysicsProcess), "game advances the survival countdown");
+		if (countdown == null || !game.HasMethod(Node.MethodName._PhysicsProcess))
 		{
 			await ClearWorld();
 			return;
@@ -545,24 +545,24 @@ public partial class EnemyTests : Node
 		var gameOver = game.GetNode<Control>("HUD/GameOver");
 		Check(!GetTree().Paused && !gameOver.Visible && Approx(countdown.Value, 0.25), "survival cannot win before the full minute");
 		Damage(player, 2);
-		player.Call("apply_pickup", GD.Load(Speed));
+		player.Call(Player.MethodName.ApplyPickup, GD.Load(Speed));
 		var enemy = Spawn(director, GD.Load(Normal), new(150, 150));
-		player.Call("_fire_bullets", Vector2.Right);
+		player.Call(Player.MethodName.FireBullets, Vector2.Right);
 		Tick(game, 0.25);
 		var title = game.GetNode<Label>(Panel + "Title");
 		Check(Hp(player) == 1 && !Dead(player) && GetTree().Paused, "surviving sixty seconds with one health ends the round");
 		Check(countdown.Value == 0 && gameOver.Visible && title.Text.Contains("胜利"), "timeout empties the bar and displays victory");
 		var beforePosition = enemy.Position;
-		var buffs = player.Get("buff_controller").AsGodotObject();
-		double beforeBuff = buffs.Call("get_remaining_time", 0).AsDouble();
+		var buffs = player.Get(Player.PropertyName.BuffController).AsGodotObject();
+		double beforeBuff = buffs.Call(BuffController.MethodName.GetRemainingTime, 0).AsDouble();
 		int beforeCount = Alive(director);
 		player.SetPhysicsProcess(true);
 		director.SetPhysicsProcess(true);
 		game.SetPhysicsProcess(true);
 		await Delay(0.1);
-		Check(enemy.Position == beforePosition && Alive(director) == beforeCount && buffs.Call("get_remaining_time", 0).AsDouble() == beforeBuff, "victory freezes combat, spawning and buff time");
+		Check(enemy.Position == beforePosition && Alive(director) == beforeCount && buffs.Call(BuffController.MethodName.GetRemainingTime, 0).AsDouble() == beforeBuff, "victory freezes combat, spawning and buff time");
 		Tick(game, 5);
-		game.Call("_on_player_died");
+		((Game)game).EndGame(false);
 		Check(countdown.Value == 0 && title.Text.Contains("胜利"), "finished victory cannot count down again or change to defeat");
 		await PressRestart(game);
 		countdown = world.GetNode<TextureProgressBar>("HUD/Countdown");
@@ -587,18 +587,18 @@ public partial class EnemyTests : Node
 	{
 		var (director, player) = StartGame();
 		var game = world;
-		Check(game.HasMethod("restart_game"), "main scene supports game-over restart");
-		if (!game.HasMethod("restart_game"))
+		Check(game.HasMethod(Game.MethodName.RestartGame), "main scene supports game-over restart");
+		if (!game.HasMethod(Game.MethodName.RestartGame))
 		{
 			await ClearWorld();
 			return;
 		}
 		game.SetPhysicsProcess(false);
 		await Frames(4);
-		if (game.HasMethod("_physics_process")) Tick(game, 59.75);
-		player.Call("apply_pickup", GD.Load(Speed));
+		if (game.HasMethod(Node.MethodName._PhysicsProcess)) Tick(game, 59.75);
+		player.Call(Player.MethodName.ApplyPickup, GD.Load(Speed));
 		Spawn(director, GD.Load(Normal), new(150, 150));
-		player.Call("_fire_bullets", Vector2.Right);
+		player.Call(Player.MethodName.FireBullets, Vector2.Right);
 		Damage(player, 1);
 		var count = game.GetNodeOrNull<Label>("HUD/Health/Count");
 		var avatar = game.GetNodeOrNull<TextureRect>("HUD/Health/Avatar");
@@ -610,7 +610,7 @@ public partial class EnemyTests : Node
 		Tick(player, 1);
 		Damage(player, 1);
 		Check(GetTree().Paused && game.GetNode<Control>("HUD/GameOver").Visible, "player death pauses world and shows game over");
-		if (game.HasMethod("_physics_process"))
+		if (game.HasMethod(Node.MethodName._PhysicsProcess))
 		{
 			Tick(game, 1);
 			Check(game.GetNode<Label>(Panel + "Title").Text == "游戏结束", "death immediately before the deadline cannot become victory");
@@ -624,10 +624,10 @@ public partial class EnemyTests : Node
 		await PressRestart(game);
 		Check(!GetTree().Paused && world != game, "restart button unpauses and replaces entire scene");
 		player = world.GetNode<CharacterBody2D>("Player");
-		Check(Hp(player) == 3 && !Dead(player) && player.Get("invulnerability_remaining").AsDouble() == 0, "restart resets all player damage state");
+		Check(Hp(player) == 3 && !Dead(player) && player.Get(Player.PropertyName.InvulnerabilityRemaining).AsDouble() == 0, "restart resets all player damage state");
 		count = world.GetNodeOrNull<Label>("HUD/Health/Count");
 		Check(count != null && count.Text == "× 3", "restart restores avatar counter to three");
-		Check(player.Get("buff_controller").AsGodotObject().Get("move_speed_multiplier").AsDouble() == 1, "restart clears old buffs");
+		Check(player.Get(Player.PropertyName.BuffController).AsGodotObject().Get(BuffController.PropertyName.MoveSpeedMultiplier).AsDouble() == 1, "restart clears old buffs");
 		Check(Enemies().Count == 0 && CountType(world, "Bullet") == 0 && CountType(world, "Pickup") == 0 && CountType(world, "Explosion") == 0, "restart clears enemies, bullets, drops and effects");
 		await Frames(4);
 		director = world.GetNode("EnemyDirector");

@@ -2,7 +2,7 @@ extends Resource
 class_name EnemyConfig
 
 const SHEET := preload("res://resources/texture/源石虫.png")
-const PICKUPS: Array[PickupConfig] = [
+const PICKUPS: Array[Resource] = [
 	preload("res://resources/config/pickup_speed.tres"),
 	preload("res://resources/config/pickup_rapid.tres"),
 	preload("res://resources/config/pickup_spiral.tres"),
@@ -23,7 +23,7 @@ const PICKUPS: Array[PickupConfig] = [
 var _frames: SpriteFrames
 
 
-func choose_pickup(roll: float) -> PickupConfig:
+func choose_pickup(roll: float) -> Resource:
 	var total := drop_weights.x + drop_weights.y + drop_weights.z
 	var point := clampf(roll, 0.0, 0.999999) * total
 	if point < drop_weights.x:
