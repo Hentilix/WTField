@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scene/AudioSettings.cs" id="1_h4v1h"]
+[ext_resource type="Script" uid="uid://6vyb7auh84cr" path="res://scene/AudioSettings.cs" id="1_h4v1h"]
 
 [sub_resource type="StyleBoxFlat" id="PanelStyle"]
 content_margin_left = 28.0

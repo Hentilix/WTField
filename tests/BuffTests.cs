@@ -289,7 +289,7 @@ public partial class BuffTests : Node
 			Fire(player);
 			Check(CountBullets(world) == before + 1, "spiral remains a single stream");
 			var bullet = world.GetChild(-1);
-			Check(bullet.Get("direction").AsVector2().IsEqualApprox(Vector2.Right.Rotated(Mathf.DegToRad(degrees))), $"spiral shot direction is {degrees} degrees");
+			Check(bullet.Get("Direction").AsVector2().IsEqualApprox(Vector2.Right.Rotated(Mathf.DegToRad(degrees))), $"spiral shot direction is {degrees} degrees");
 		}
 		Check(Vector2.Right.Rotated((float)Phase(player)).IsEqualApprox(Vector2.Right), "twelve spiral shots complete a full rotation");
 		var timer = player.GetNode<Timer>("ShootingTimer");
@@ -383,17 +383,17 @@ public partial class BuffTests : Node
 		var wallBullet = Scene<Area2D>("bullet");
 		game.AddChild(wallBullet);
 		wallBullet.Position = new Vector2(240, 40);
-		wallBullet.Call("setup", Vector2.Right);
-		Close(wallBullet.Get("speed").AsDouble(), 320, "bullet scene uses default movement speed");
-		Close(wallBullet.Get("max_lifetime").AsDouble(), 2, "bullet scene uses default lifetime");
+		wallBullet.Call("Setup", Vector2.Right);
+		Close(wallBullet.Get("Speed").AsDouble(), 320, "bullet scene uses default movement speed");
+		Close(wallBullet.Get("MaxLifetime").AsDouble(), 2, "bullet scene uses default lifetime");
 		await PhysicsFrames(12);
 		await Frame();
 		Check(!IsInstanceValid(wallBullet), "bullet is cleaned up on world collision");
 		var timedBullet = Scene<Area2D>("bullet");
-		timedBullet.Set("max_lifetime", 0.05);
+		timedBullet.Set("MaxLifetime", 0.05);
 		game.AddChild(timedBullet);
 		timedBullet.Position = new Vector2(96, 40);
-		timedBullet.Call("setup", Vector2.Right);
+		timedBullet.Call("Setup", Vector2.Right);
 		await PhysicsFrames(8);
 		await Frame();
 		Check(!IsInstanceValid(timedBullet), "bullet expires without hitting a target");

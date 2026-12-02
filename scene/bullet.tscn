@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cejhgogt4yo0x"]
 
-[ext_resource type="Script" uid="uid://dyvnv85v31nud" path="res://scene/bullet.gd" id="1_xw300"]
+[ext_resource type="Script" uid="uid://c15au86bsdw2o" path="res://scene/Bullet.cs" id="1_xw300"]
 [ext_resource type="Texture2D" uid="uid://b58nejmqgc1ts" path="res://resources/texture/道具ui.png" id="2_m2l4i"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1bt1p"]

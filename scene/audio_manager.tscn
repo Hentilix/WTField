@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scene/AudioManager.cs" id="1_tlw0e"]
+[ext_resource type="Script" uid="uid://bkkj5sj72lou3" path="res://scene/AudioManager.cs" id="1_tlw0e"]
 [ext_resource type="AudioStream" path="res://resources/audio/1-27 Journey of the Prairie King (Overworld).mp3" id="2"]
 [ext_resource type="AudioStream" path="res://resources/audio/Cowboy_gunshot.wav" id="3"]
 [ext_resource type="AudioStream" path="res://resources/audio/Cowboy_Footstep.wav" id="4"]

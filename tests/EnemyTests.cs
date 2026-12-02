@@ -102,7 +102,7 @@ public partial class EnemyTests : Node
 		var bullet = Scene<Node2D>("bullet");
 		bullet.Position = at;
 		world.AddChild(bullet);
-		bullet.Call("setup", Vector2.Right);
+		bullet.Call("Setup", Vector2.Right);
 		bullet.SetPhysicsProcess(false);
 		return bullet;
 	}
@@ -309,7 +309,7 @@ public partial class EnemyTests : Node
 			enemy.MoveAndCollide(direction * 64);
 			Check(Inside(enemy.Position), $"enemy cannot cross wall, gate or corner from {start}");
 			var bullet = Bullet(start);
-			bullet.Call("setup", direction);
+			bullet.Call("Setup", direction);
 			Tick(bullet, 0.3);
 			Check(bullet.IsQueuedForDeletion(), $"bullet stops at wall, gate or corner from {start}");
 		}

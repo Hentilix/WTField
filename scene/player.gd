@@ -195,7 +195,7 @@ func _fire_bullets(shoot_direction: Vector2) -> bool:
 
 # 实例化子弹并放到当前场景根节点，避免子弹随玩家移动。
 func _spawn_bullet(direction: Vector2) -> bool:
-	var bullet := BULLET_SCENE.instantiate() as Bullet
+	var bullet := BULLET_SCENE.instantiate() as Area2D
 	if bullet == null:
 		push_error("Could not instantiate the bullet scene.")
 		return false
@@ -209,8 +209,8 @@ func _spawn_bullet(direction: Vector2) -> bool:
 		return false
 
 	bullet_parent.add_child(bullet)
-	bullet.setup(direction)
-	bullet.global_position = global_position + bullet.direction * bullet_spawn_distance
+	bullet.Setup(direction)
+	bullet.global_position = global_position + bullet.Direction * bullet_spawn_distance
 	return true
 
 func _get_animation_prefix() -> StringName:
