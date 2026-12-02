@@ -1,12 +1,12 @@
-[gd_resource type="Resource" script_class="EnemyConfig" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EnemyConfig" format=3]
 
-[ext_resource type="Script" path="res://resources/config/enemy_config.gd" id="1"]
+[ext_resource type="Script" uid="uid://nrpoaqe8ihq6" path="res://resources/config/EnemyConfig.cs" id="1_jkc8x"]
 
 [resource]
-script = ExtResource("1")
-display_name = "带壳源石虫"
-max_hp = 8
-move_speed = 30.0
-spawn_weight = 0.15
-animation_row = 3
-drop_weights = Vector3(0.4, 0.4, 0.2)
+script = ExtResource("1_jkc8x")
+DisplayName = "带壳源石虫"
+MaxHp = 8
+MoveSpeed = 30.0
+SpawnWeight = 0.15
+AnimationRow = 3
+DropWeights = Vector3(0.4, 0.4, 0.2)

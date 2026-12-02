@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://tpsy3pnxqh3s" path="res://resources/texture/瓦片.png" id="1_dbls1"]
 [ext_resource type="Texture2D" uid="uid://d4lnfl8lpiqtm" path="res://resources/texture/动态瓦片.png" id="2_33cqm"]
 [ext_resource type="PackedScene" uid="uid://bn2lvaadfqhcb" path="res://scene/player.tscn" id="3_33cqm"]
-[ext_resource type="Script" uid="uid://d2ummtxomu0w5" path="res://scene/enemy_director.gd" id="4_director"]
+[ext_resource type="Script" uid="uid://t3eldn47qbs" path="res://scene/EnemyDirector.cs" id="5_17rxn"]
 [ext_resource type="FontFile" uid="uid://ds8bjl3ot7kxv" path="res://resources/font/IPix.ttf" id="6_font"]
 [ext_resource type="Texture2D" uid="uid://chbgotaqevsnr" path="res://resources/texture/icon.png" id="7_avatar"]
 [ext_resource type="Texture2D" uid="uid://b58nejmqgc1ts" path="res://resources/texture/道具ui.png" id="8_item_ui"]
@@ -137,7 +137,7 @@ zoom = Vector2(2, 2)
 position = Vector2(100, 97)
 
 [node name="EnemyDirector" type="Node2D" parent="." unique_id=1549390313]
-script = ExtResource("4_director")
+script = ExtResource("5_17rxn")
 
 [node name="SpawnPoints" type="Node2D" parent="EnemyDirector" unique_id=1609175240]
 

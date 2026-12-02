@@ -30,7 +30,7 @@ public partial class Bullet : Area2D
 	{
 		if (_consumed || IsQueuedForDeletion()) return;
 		Vector2 motion = Direction * Speed * (float)delta;
-		var query = new PhysicsShapeQueryParameters2D {
+		using var query = new PhysicsShapeQueryParameters2D {
 			Shape = _shape, Transform = GlobalTransform, CollisionMask = 1 | 4,
 			CollideWithAreas = false, Margin = 0.001f
 		};
@@ -56,7 +56,7 @@ public partial class Bullet : Area2D
 			foreach (var hit in hits)
 			{
 				var candidate = hit["collider"].AsGodotObject();
-				if (!CanDamage(candidate)) { collider = candidate; break; }
+				if (!IsDamageable(candidate)) { collider = candidate; break; }
 			}
 			Consume(collider);
 			return;
@@ -66,14 +66,14 @@ public partial class Bullet : Area2D
 		if (RemainingLifetime <= 0) Consume(null);
 	}
 
-	private static bool CanDamage(GodotObject body) =>
-		IsInstanceValid(body) && (body.HasMethod("TakeDamage") || body.HasMethod("take_damage"));
+	private static bool IsDamageable(GodotObject body) =>
+		IsInstanceValid(body) && body is Enemy;
 
 	private void Consume(GodotObject body)
 	{
 		_consumed = true;
-		if (CanDamage(body))
-			body.Call(body.HasMethod("TakeDamage") ? "TakeDamage" : "take_damage", Damage);
+		if (body is Enemy enemy && IsInstanceValid(enemy))
+			enemy.TakeDamage(Damage);
 		QueueFree();
 	}
 }
